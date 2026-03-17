@@ -5,6 +5,7 @@ A dependency injection framework for modern Python.
 ## Documentation
 
 - [[Implementation Plan]] - Full design and phased implementation plan
+- [[Competitive Comparison]] - How uncoiled compares to Dependency Injector, Dishka, and svcs
 
 ## Development Workflow
 
