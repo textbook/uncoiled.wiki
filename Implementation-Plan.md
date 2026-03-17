@@ -7,7 +7,7 @@ The competitive landscape has three main libraries — Dependency Injector (heav
 All three require framework-specific markers at injection sites or manual `get()` calls.
 Spring's constructor injection (resolve by inspecting `__init__` type annotations, no markers) is the model to follow.
 
-The project skeleton already exists: `src/uncoiled/__init__.py`, pytest + ruff (ALL rules) + ty configured, Python 3.14, zero dependencies.
+The project skeleton already exists: `src/uncoiled/__init__.py`, pytest + ruff (ALL rules) + ty configured, Python 3.14.
 
 ---
 
@@ -111,7 +111,7 @@ Inspired by Spring Boot external config:
 - **`@config_properties(prefix)`** decorator binds values to a frozen dataclass, with type coercion for `str`, `int`, `float`, `bool`, `Path`, `list[str]`
 - **Relaxed binding**: `MY_DB_HOST`, `my-db-host`, `my.db.host` all normalise to `my.db.host`
 - **Profiles**: `UNCOILED_PROFILES=prod,debug` activates profile-specific config files
-- `.env` parser is hand-written (no dependency). YAML support gated behind optional `pyyaml` extra.
+- YAML support gated behind optional `pyyaml` extra.
 
 ### Lifecycle (`_lifecycle.py`)
 
