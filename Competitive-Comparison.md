@@ -24,7 +24,7 @@ Uncoiled targets the same space as three established Python DI libraries: **Depe
 | `Container.override()` | Yes | No | No | Yes |
 | `Container.fork()` | No | No | No | **Yes** |
 | FastAPI integration | Yes | Yes | Yes | Yes |
-| Async-native lifecycle | No | **Yes** | No | Partial (helpers exist, #61) |
+| Async-native lifecycle | No | **Yes** | No | **Yes** (`astart`/`aclose`, `async with`) |
 | Cycle detection | No | No | No | **Yes** |
 | Minimum Python | 3.7 | 3.10 | 3.10 | 3.12 |
 
@@ -82,7 +82,7 @@ async def handler(repo: FromDishka[Repository]): ...
 async def handler(repo: Annotated[Repository, inject_dependency(Repository)]): ...
 ```
 
-**Trade-offs**: Dishka is stronger on async-native design — its entire lifecycle is async. Uncoiled's Container currently lacks `__aenter__`/`__aexit__` (tracked in #61). However, Dishka's `FromDishka[T]` marker couples every route to the framework, while uncoiled keeps route signatures using standard FastAPI patterns.
+**Trade-offs**: Dishka is async-first by design. Uncoiled now has full async lifecycle support (`astart()`/`aclose()`, `async with container`) but also supports synchronous usage. Dishka's `FromDishka[T]` marker couples every route to the framework, while uncoiled keeps route signatures using standard FastAPI patterns.
 
 ### vs svcs
 
@@ -118,6 +118,5 @@ class UserService:
 
 ## Known Gaps
 
-1. **Async lifecycle** — Container lacks `__aenter__`/`__aexit__` and async `start()`/`close()` (#61)
-2. **Maturity** — newer than all three competitors; less production battle-testing
-3. **Python version** — requires 3.12+, which excludes some environments
+1. **Maturity** — newer than all three competitors; less production battle-testing
+2. **Python version** — requires 3.12+, which excludes some environments
