@@ -44,14 +44,16 @@ Unit tests need zero framework — constructing `UserController(repo=mock)` dire
 
 ---
 
-## Open issues
+## Resolved issues
 
-| Issue | Summary |
-|-------|---------|
-| [#97](../../issues/97) | `Inject` naming collision — pytest and FastAPI modules both export an `Inject` class with different semantics |
-| [#98](../../issues/98) | Module-level container setup causes import side effects in tests |
-| [#99](../../issues/99) | `configure_container` can be silently overwritten by lifespan |
-| [#100](../../issues/100) | Implicit "last registration wins" override pattern is unclear |
+All issues from the original API review have been addressed:
+
+| Issue | Resolution |
+|-------|------------|
+| [#97](../../issues/97) | Pytest accessor renamed from `Inject` to `Resolve` — `Inject` is now exclusively the FastAPI route marker ([PR #103](../../pull/103)) |
+| [#98](../../issues/98) | Module-level container setup replaced with `create_default_app()` factory — importing the module no longer triggers side effects ([PR #105](../../pull/105)) |
+| [#99](../../issues/99) | `uncoiled_lifespan()` now detects a pre-configured container and skips overwriting it ([PR #104](../../pull/104)) |
+| [#100](../../issues/100) | `register()`, `register_instance()`, and `register_factory()` now raise `ValueError` on duplicates — pass `replace=True` to override explicitly ([PR #106](../../pull/106)) |
 
 ---
 
@@ -73,5 +75,35 @@ The actual implementation diverges from the [[Implementation Plan]] in a few str
 | `uncoiled.pytest` subpackage | Single `_pytest.py` module (simpler, sufficient) |
 | `uncoiled.fastapi` subpackage | Single `fastapi.py` module |
 | `Annotated[T, Inject]` syntax for routes | `Inject[T]` via `__class_getitem__` (more concise) |
+| Pytest accessor called `Inject` | Renamed to `Resolve` to avoid collision with FastAPI's `Inject[T]` |
 
 These are reasonable simplifications — the flat module approach avoids unnecessary package nesting while the `Inject[T]` syntax is more ergonomic than `Annotated[T, Inject]`.
+
+### Request-scoped value injection
+
+Added in [PR #102](../../pull/102). `RequestValueProvider` declares values extracted from HTTP requests (e.g. tenant ID from a header) and seeds them into the container's request scope. The controller receives these via plain constructor injection — no HTTP imports needed in business logic.
+
+```python
+REQUEST_VALUES = [
+    RequestValueProvider(
+        TenantId,
+        lambda r: TenantId(r.headers.get("x-tenant-id", "default")),
+    ),
+]
+app.add_middleware(RequestScopeMiddleware, container=c, request_values=REQUEST_VALUES)
+```
+
+### EnvVar marker
+
+Added in [PR #107](../../pull/107). Lightweight alternative to `@config_properties` for injecting a single env var:
+
+```python
+class SqliteUserRepository:
+    def __init__(self, db_url: Annotated[str, EnvVar("DATABASE_URL")] = ":memory:") -> None: ...
+```
+
+Supports `str`, `int`, `float`, `bool` coercion. Falls back to parameter default when unset; raises `LookupError` when required and missing.
+
+### Duplicate registration guard
+
+`register()` now raises `ValueError` if a registration already exists for the same type/qualifier key. Pass `replace=True` to override explicitly. `override()` (the scoped test mechanism) uses `replace=True` internally. `scan()` tracks seen classes to avoid duplicates when the same `@component` appears in multiple modules of a package.
