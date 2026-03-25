@@ -79,6 +79,61 @@ class MyService:
 
 ---
 
+## Configuration: EnvVar vs config_properties
+
+Two mechanisms exist for injecting values from environment variables. Use whichever fits:
+
+### `EnvVar` — for standalone values
+
+Best for 1-2 values where a config dataclass would be overhead:
+
+```python
+class SqliteRepo:
+    def __init__(self, db_url: Annotated[str, EnvVar("DATABASE_URL")] = ":memory:") -> None:
+        self._conn = sqlite3.connect(db_url)
+```
+
+- Resolved at **container resolution time** (when `get()` is called)
+- Reads directly from `os.environ`
+- Supports inline defaults via parameter defaults
+
+### `@config_properties` + `EnvSource` — for structured config groups
+
+Best for related settings that belong together:
+
+```python
+@config_properties("db")
+@dataclass(frozen=True)
+class DbConfig:
+    host: str = "localhost"
+    port: int = 5432
+    name: str = "mydb"
+    user: str = "app"
+    password: str = ""
+
+container.register_instance(bind_config(DbConfig, EnvSource()))
+# reads DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD
+```
+
+- Resolved at **registration time** (when `bind_config()` is called)
+- Supports layered sources: env vars, `.env` files, YAML, programmatic overrides
+- Relaxed binding: `DB_HOST`, `db-host`, `db.host` all normalise to the same key
+- Profile support via `UNCOILED_PROFILES`
+
+### When to use which
+
+| Scenario | Use |
+|----------|-----|
+| Single connection string or API key | `EnvVar` |
+| Group of related settings (DB, cache, auth) | `config_properties` |
+| Need `.env` files or YAML | `config_properties` |
+| Need profile-specific config | `config_properties` |
+| Simple app, minimal config | `EnvVar` |
+
+They can coexist — use `EnvVar` for ad-hoc values and `config_properties` for structured groups.
+
+---
+
 ## FastAPI Integration
 
 ```python
