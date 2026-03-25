@@ -111,10 +111,13 @@ class UserService:
 ## Unique Strengths
 
 1. **Zero markers on business code** — the only Python DI framework where business classes have no framework imports in their constructors
-2. **Eager graph validation** — catches missing dependencies and cycles at `start()`, not at first request, with actionable suggestions in error messages
+2. **Eager graph validation** — catches missing dependencies, cycles, and scope mismatches at `start()`, not at first request, with actionable suggestions in error messages
 3. **Spring-like configuration** — layered sources with relaxed binding, profiles, and `@config_properties` — no Python competitor has this
-4. **Complete testing story** — `override()` context manager, `fork()` for isolated child containers, pytest plugin with declarative `@pytest.mark.uncoiled_override` marker
-5. **Modern Python** — 3.12+ generics, PEP 561 typing, PEP 649 deferred annotation support
+4. **Auto-injected stdlib types** — `logging.Logger` auto-provided with module-appropriate names; `EnvVar` for environment variables
+5. **Generator factories** — sync and async generator factories with automatic cleanup on container close
+6. **Complete testing story** — `override()` context manager, `fork()` for isolated child containers, pytest plugin with declarative `@pytest.mark.uncoiled_override` marker
+7. **Dependency graph visualisation** — `container.visualise()` renders Mermaid diagrams showing scopes, qualifiers, and auto-provided values
+8. **Modern Python** — 3.12+ generics, PEP 561 typing, PEP 649 deferred annotation support
 
 ## Lessons from Competitors' Issue Trackers
 

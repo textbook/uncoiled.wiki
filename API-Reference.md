@@ -51,6 +51,7 @@ from uncoiled import Scope, component
 | `list[T]` | Resolve all implementations |
 | `Annotated[T, Qualifier("x")]` | Resolve with qualifier |
 | `Annotated[str, EnvVar("DB_URL")]` | Inject from `os.environ` |
+| `logging.Logger` | Auto-inject module-named logger |
 | Parameter with default | Skip if unregistered / env var unset |
 
 ---
@@ -76,6 +77,81 @@ class MyService:
 - Falls back to parameter default when env var is unset
 - Raises `LookupError` when required (no default) and missing
 - Skipped during graph validation (resolved from `os.environ`, not the container)
+
+---
+
+## Logger Injection
+
+`logging.Logger` dependencies are auto-provided without registration:
+
+```python
+import logging
+
+class UserService:
+    def __init__(self, repo: UserRepository, logger: logging.Logger) -> None:
+        self.repo = repo
+        self.logger = logger  # auto-named after the module, e.g. "myapp.services"
+```
+
+- Logger name is derived from `component.__module__`
+- No `container.register()` call needed
+- Explicit registration overrides auto-injection:
+
+```python
+custom = logging.getLogger("custom")
+container.register_instance(custom, type_=logging.Logger)
+# all components now receive the "custom" logger
+```
+
+- Skipped during graph validation (auto-provided, like EnvVar)
+
+### `from __future__ import annotations` caveat
+
+When using deferred annotations (PEP 563), the `import logging` must remain at the top level (not inside `TYPE_CHECKING`). The container uses `inspect.get_annotations(eval_str=True)` which needs to resolve `logging.Logger` at runtime. Suppress the lint warning with `# noqa: TC003`.
+
+---
+
+## Generator Factories
+
+Factory callables can `yield` instead of `return`. The container advances the generator to get the instance, and runs cleanup code after `yield` on `close()`/`aclose()`:
+
+```python
+def db_connection() -> Connection:
+    conn = connect("postgres://...")
+    yield conn
+    conn.close()  # runs on container.close()
+
+container.register_factory(db_connection, return_type=Connection)
+```
+
+Async generators are supported via `astart()`/`aclose()`:
+
+```python
+async def async_pool() -> Pool:
+    pool = await create_pool("postgres://...")
+    yield pool
+    await pool.close()
+```
+
+Using an async generator factory with sync `start()` raises `TypeError`.
+
+---
+
+## Dependency Graph Visualisation
+
+```python
+print(container.visualise())
+```
+
+Returns a Mermaid flowchart string. Embed in Markdown:
+
+````
+```mermaid
+container.visualise()
+```
+````
+
+Nodes are colour-coded by scope (green=singleton, orange=transient, blue=request). EnvVar and Logger deps appear as parallelogram-shaped nodes with dashed edges. Optional dependencies use dashed edges.
 
 ---
 
