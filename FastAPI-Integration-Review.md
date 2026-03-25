@@ -1,6 +1,6 @@
 # FastAPI Integration Review
 
-API review of the example FastAPI app ([PR #93](../../pull/93)), evaluating the developer experience of uncoiled's FastAPI integration.
+API review of the example FastAPI app ([PR #93](https://github.com/textbook/uncoiled/pull/93)), evaluating the developer experience of uncoiled's FastAPI integration.
 
 ---
 
@@ -50,10 +50,10 @@ All issues from the original API review have been addressed:
 
 | Issue | Resolution |
 |-------|------------|
-| [#97](../../issues/97) | Pytest accessor renamed from `Inject` to `Resolve` — `Inject` is now exclusively the FastAPI route marker ([PR #103](../../pull/103)) |
-| [#98](../../issues/98) | Module-level container setup replaced with `create_default_app()` factory — importing the module no longer triggers side effects ([PR #105](../../pull/105)) |
-| [#99](../../issues/99) | `uncoiled_lifespan()` now detects a pre-configured container and skips overwriting it ([PR #104](../../pull/104)) |
-| [#100](../../issues/100) | `register()`, `register_instance()`, and `register_factory()` now raise `ValueError` on duplicates — pass `replace=True` to override explicitly ([PR #106](../../pull/106)) |
+| [#97](https://github.com/textbook/uncoiled/issues/97) | Pytest accessor renamed from `Inject` to `Resolve` — `Inject` is now exclusively the FastAPI route marker ([PR #103](https://github.com/textbook/uncoiled/pull/103)) |
+| [#98](https://github.com/textbook/uncoiled/issues/98) | Module-level container setup replaced with `create_default_app()` factory — importing the module no longer triggers side effects ([PR #105](https://github.com/textbook/uncoiled/pull/105)) |
+| [#99](https://github.com/textbook/uncoiled/issues/99) | `uncoiled_lifespan()` now detects a pre-configured container and skips overwriting it ([PR #104](https://github.com/textbook/uncoiled/pull/104)) |
+| [#100](https://github.com/textbook/uncoiled/issues/100) | `register()`, `register_instance()`, and `register_factory()` now raise `ValueError` on duplicates — pass `replace=True` to override explicitly ([PR #106](https://github.com/textbook/uncoiled/pull/106)) |
 
 ---
 
@@ -81,7 +81,7 @@ These are reasonable simplifications — the flat module approach avoids unneces
 
 ### Request-scoped value injection
 
-Added in [PR #102](../../pull/102). `RequestValueProvider` declares values extracted from HTTP requests (e.g. tenant ID from a header) and seeds them into the container's request scope. The controller receives these via plain constructor injection — no HTTP imports needed in business logic.
+Added in [PR #102](https://github.com/textbook/uncoiled/pull/102). `RequestValueProvider` declares values extracted from HTTP requests (e.g. tenant ID from a header) and seeds them into the container's request scope. The controller receives these via plain constructor injection — no HTTP imports needed in business logic.
 
 ```python
 REQUEST_VALUES = [
@@ -95,7 +95,7 @@ app.add_middleware(RequestScopeMiddleware, container=c, request_values=REQUEST_V
 
 ### EnvVar marker
 
-Added in [PR #107](../../pull/107). Lightweight alternative to `@config_properties` for injecting a single env var:
+Added in [PR #107](https://github.com/textbook/uncoiled/pull/107). Lightweight alternative to `@config_properties` for injecting a single env var:
 
 ```python
 class SqliteUserRepository:

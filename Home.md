@@ -21,5 +21,5 @@ A dependency injection framework for modern Python.
 2. Create a branch prefixed with the issue number (e.g. `97-rename-pytest-inject`)
 3. Implement with tests; ensure `uv run ty check && uv run ruff check && uv run ruff format --check && uv run pytest` passes locally
 4. Open a PR referencing the issue (e.g. `Closes #97`)
-5. CI runs automatically on the PR ([Python CI workflow](../../actions))
+5. CI runs automatically on the PR ([Python CI workflow](https://github.com/textbook/uncoiled/actions))
 6. Once CI is green and the PR is reviewed, merge to main

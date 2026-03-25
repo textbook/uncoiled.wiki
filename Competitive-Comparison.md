@@ -129,7 +129,7 @@ Real pain points reported by users of existing frameworks, with links to the sou
 | Verbose boilerplate | Every class needs `@inject` + `Provide[Container.service]` | Solved: auto-wiring from `__init__` type hints |
 | Opaque error messages | [#509](https://github.com/ets-labs/python-dependency-injector/issues/509) — Cython traces don't identify the failed provider | Solved: actionable errors with component name, parameter, and suggestion |
 | Circular imports from wiring | [#764](https://github.com/ets-labs/python-dependency-injector/issues/764), [#607](https://github.com/ets-labs/python-dependency-injector/issues/607) | Solved: business code has no DI imports |
-| Async generators broken | [#745](https://github.com/ets-labs/python-dependency-injector/issues/745) (17 comments) | Needs verification ([#129](../../issues/129)) |
+| Async generators broken | [#745](https://github.com/ets-labs/python-dependency-injector/issues/745) (17 comments) | Needs verification ([#129](https://github.com/textbook/uncoiled/issues/129)) |
 | Maintenance trust | [#791](https://github.com/ets-labs/python-dependency-injector/issues/791) — "this project is dead" | Mitigate with consistent releases |
 
 ### dishka
@@ -137,9 +137,9 @@ Real pain points reported by users of existing frameworks, with links to the sou
 | Pain point | Evidence | Uncoiled status |
 |------------|----------|-----------------|
 | No pytest integration | [#124](https://github.com/reagento/dishka/issues/124) (16 comments) — most requested feature | Solved: `Resolve` fixture, `@pytest.mark.uncoiled_override` |
-| `from __future__ import annotations` breaks resolution | [#375](https://github.com/reagento/dishka/issues/375) (16 comments) | Needs testing ([#130](../../issues/130)) |
-| PEP 695 generics break annotation analysis | [#550](https://github.com/reagento/dishka/issues/550) | Needs testing ([#131](../../issues/131)) |
-| Container deadlocks on recursive access | [#317](https://github.com/reagento/dishka/issues/317) (12 comments) | Needs review ([#133](../../issues/133)) |
+| `from __future__ import annotations` breaks resolution | [#375](https://github.com/reagento/dishka/issues/375) (16 comments) | Needs testing ([#130](https://github.com/textbook/uncoiled/issues/130)) |
+| PEP 695 generics break annotation analysis | [#550](https://github.com/reagento/dishka/issues/550) | Needs testing ([#131](https://github.com/textbook/uncoiled/issues/131)) |
+| Container deadlocks on recursive access | [#317](https://github.com/reagento/dishka/issues/317) (12 comments) | Needs review ([#133](https://github.com/textbook/uncoiled/issues/133)) |
 | No container override for testing | [#151](https://github.com/reagento/dishka/issues/151) | Solved: `override()` + `fork()` |
 | Linear scope model too rigid | [#296](https://github.com/reagento/dishka/issues/296) | Solved: `ScopeManager` protocol allows custom scopes |
 
@@ -151,7 +151,7 @@ Real pain points reported by users of existing frameworks, with links to the sou
 | No auto-wiring | [#109](https://github.com/hynek/svcs/issues/109) | Solved: auto-wired from `__init__` |
 | Async/sync confusion | [#21](https://github.com/hynek/svcs/issues/21) — sync `.get()` on async factory returns coroutine | N/A: separate `start()`/`astart()` paths |
 | No cycle detection | [#13](https://github.com/hynek/svcs/issues/13) — raw `RecursionError` | Solved: Kahn's algorithm with clear diagnostics |
-| Type checker breakage | [#128](https://github.com/hynek/svcs/issues/128), [#151](https://github.com/hynek/svcs/issues/151) | Needs CI coverage ([#132](../../issues/132)) |
+| Type checker breakage | [#128](https://github.com/hynek/svcs/issues/128), [#151](https://github.com/hynek/svcs/issues/151) | Needs CI coverage ([#132](https://github.com/textbook/uncoiled/issues/132)) |
 
 ## Known Gaps
 
