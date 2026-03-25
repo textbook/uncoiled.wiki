@@ -200,3 +200,32 @@ def test_with_mock(inject: Resolve) -> None:
 ```
 
 The pytest accessor is named `Resolve` (not `Inject`) to avoid collision with `uncoiled.fastapi.Inject`.
+
+---
+
+## Thread Safety and Concurrency
+
+### Design model
+
+Uncoiled is designed for **single-threaded async** applications (the typical FastAPI/Starlette model). The container itself has no internal locking.
+
+### What's safe
+
+- **Async request handling** — `RequestScope` uses `contextvars.ContextVar`, so concurrent async requests are fully isolated without locks
+- **Read-only access after `start()`** — once the container is started, calling `get()` from multiple async tasks is safe because singleton resolution is cached and the GIL protects dict reads
+- **`override()` in tests** — safe in single-threaded pytest; overrides are scoped to a context manager
+
+### What's not safe
+
+- **Concurrent registration from multiple threads** — do not call `register()`, `scan()`, or `register_instance()` from multiple threads simultaneously. All registration should happen before `start()`
+- **Calling `start()` or `close()` from multiple threads** — lifecycle operations are not atomic
+
+### Recursive resolution
+
+If a factory or init_method calls `container.get()` for the same type being resolved, Python's default recursion limit will raise `RecursionError`. This is an application bug (circular factory dependency) — the container does not use locks that could deadlock in this scenario (unlike [dishka #317](https://github.com/reagento/dishka/issues/317)).
+
+### Recommendations
+
+- Register everything before calling `start()`
+- Use `async with container` or the `uncoiled_lifespan` for lifecycle management
+- For multi-threaded applications, use `fork()` to create per-thread child containers with shared registrations but independent instance caches
