@@ -116,6 +116,43 @@ class UserService:
 4. **Complete testing story** — `override()` context manager, `fork()` for isolated child containers, pytest plugin with declarative `@pytest.mark.uncoiled_override` marker
 5. **Modern Python** — 3.12+ generics, PEP 561 typing, PEP 649 deferred annotation support
 
+## Lessons from Competitors' Issue Trackers
+
+Real pain points reported by users of existing frameworks, with links to the source issues. These informed uncoiled's design and highlight areas to stay vigilant on.
+
+### dependency-injector
+
+| Pain point | Evidence | Uncoiled status |
+|------------|----------|-----------------|
+| Request-scoped lifecycle | [#728](https://github.com/ets-labs/python-dependency-injector/issues/728) (52 comments) — can't share one DB session per request; causes deadlocks | Solved: `RequestScope` + `RequestValueProvider` |
+| Cython breaks on new Python | [#737](https://github.com/ets-labs/python-dependency-injector/issues/737), [#827](https://github.com/ets-labs/python-dependency-injector/issues/827) — users blocked from upgrading Python | N/A: pure Python, no C extensions |
+| Verbose boilerplate | Every class needs `@inject` + `Provide[Container.service]` | Solved: auto-wiring from `__init__` type hints |
+| Opaque error messages | [#509](https://github.com/ets-labs/python-dependency-injector/issues/509) — Cython traces don't identify the failed provider | Solved: actionable errors with component name, parameter, and suggestion |
+| Circular imports from wiring | [#764](https://github.com/ets-labs/python-dependency-injector/issues/764), [#607](https://github.com/ets-labs/python-dependency-injector/issues/607) | Solved: business code has no DI imports |
+| Async generators broken | [#745](https://github.com/ets-labs/python-dependency-injector/issues/745) (17 comments) | Needs verification ([#129](../../issues/129)) |
+| Maintenance trust | [#791](https://github.com/ets-labs/python-dependency-injector/issues/791) — "this project is dead" | Mitigate with consistent releases |
+
+### dishka
+
+| Pain point | Evidence | Uncoiled status |
+|------------|----------|-----------------|
+| No pytest integration | [#124](https://github.com/reagento/dishka/issues/124) (16 comments) — most requested feature | Solved: `Resolve` fixture, `@pytest.mark.uncoiled_override` |
+| `from __future__ import annotations` breaks resolution | [#375](https://github.com/reagento/dishka/issues/375) (16 comments) | Needs testing ([#130](../../issues/130)) |
+| PEP 695 generics break annotation analysis | [#550](https://github.com/reagento/dishka/issues/550) | Needs testing ([#131](../../issues/131)) |
+| Container deadlocks on recursive access | [#317](https://github.com/reagento/dishka/issues/317) (12 comments) | Needs review ([#133](../../issues/133)) |
+| No container override for testing | [#151](https://github.com/reagento/dishka/issues/151) | Solved: `override()` + `fork()` |
+| Linear scope model too rigid | [#296](https://github.com/reagento/dishka/issues/296) | Solved: `ScopeManager` protocol allows custom scopes |
+
+### svcs
+
+| Pain point | Evidence | Uncoiled status |
+|------------|----------|-----------------|
+| Service locator, not DI | By design — `svcs.get(T)` everywhere | Solved: true constructor injection |
+| No auto-wiring | [#109](https://github.com/hynek/svcs/issues/109) | Solved: auto-wired from `__init__` |
+| Async/sync confusion | [#21](https://github.com/hynek/svcs/issues/21) — sync `.get()` on async factory returns coroutine | N/A: separate `start()`/`astart()` paths |
+| No cycle detection | [#13](https://github.com/hynek/svcs/issues/13) — raw `RecursionError` | Solved: Kahn's algorithm with clear diagnostics |
+| Type checker breakage | [#128](https://github.com/hynek/svcs/issues/128), [#151](https://github.com/hynek/svcs/issues/151) | Needs CI coverage ([#132](../../issues/132)) |
+
 ## Known Gaps
 
 1. **Maturity** — newer than all three competitors; less production battle-testing
